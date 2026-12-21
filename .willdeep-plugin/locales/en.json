@@ -1,0 +1,7 @@
+{
+  "destination.redactor": "Privacy Redactor",
+  "command.detect": "Detect avatars and nicknames",
+  "command.redact": "Redact selected regions",
+  "command.refresh": "Refresh",
+  "command.open": "Open Privacy Redactor"
+}

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "redactor": {
+      "command": "python3",
+      "args": ["-B", "${pluginRoot}/server/server.py"],
+      "startup_timeout_sec": 30
+    }
+  }
+}

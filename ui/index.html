@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title></title>
+    <link rel="stylesheet" href="./editor.css" />
+    <script defer src="./regions.js"></script>
+    <script defer src="./editor.js"></script>
+  </head>
+  <body>
+    <input id="image-file" type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif" />
+    <section id="start">
+      <svg class="sample" viewBox="0 0 176 104" aria-hidden="true" fill="none">
+        <defs>
+          <pattern id="mosaic" width="16" height="16" patternUnits="userSpaceOnUse">
+            <rect width="16" height="16" fill="currentColor" opacity=".25"/>
+            <path d="M0 0h8v8H0zM8 8h8v8H8z" fill="currentColor" opacity=".52"/>
+            <path d="M8 0h8v8H8z" fill="currentColor" opacity=".2"/>
+          </pattern>
+        </defs>
+        <rect x="22" y="10" width="132" height="84" rx="10" stroke="currentColor" stroke-width="2" opacity=".36"/>
+        <g fill="currentColor">
+          <circle cx="52" cy="34" r="10" opacity=".48"/>
+          <path d="M30 76 64 48 95 77 114 62 146 80V86H30Z" opacity=".18"/>
+          <path d="M48 86 90 42 112 66 122 56 146 78V86Z" opacity=".3"/>
+        </g>
+        <rect x="96" y="24" width="48" height="32" rx="2" fill="url(#mosaic)"/>
+        <path d="M91 29V19h10M139 19h10v10M91 51v10h10M139 61h10V51" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <h1 data-text="title"></h1>
+      <p data-text="intro"></p>
+      <button id="choose" class="primary" data-text="choose"></button>
+      <small data-text="privacy"></small>
+    </section>
+    <main id="editor" hidden>
+      <header>
+        <button id="replace" data-text="replace"></button>
+        <button id="undo" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h9a5 5 0 0 1 5 5v3"/></svg><span data-text="undo"></span></button>
+        <button id="redo" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m13 4 4 4-4 4m4-4H8a5 5 0 0 0-5 5v3"/></svg><span data-text="redo"></span></button>
+        <button id="zoom" aria-pressed="false"></button>
+        <button id="settings" aria-expanded="false" aria-controls="controls" data-text="settings"></button>
+        <button id="export" class="primary" disabled data-text="export"></button>
+      </header>
+      <div id="controls" hidden>
+        <label><span data-text="blur"></span><input id="blur-radius" type="range" min="1" max="50" value="18" /><output for="blur-radius"></output></label>
+        <label><span data-text="padding"></span><input id="padding" type="range" min="0" max="32" value="4" /><output for="padding"></output></label>
+      </div>
+      <div class="info"><strong id="summary"></strong><span id="help" data-text="help"></span></div>
+      <div id="workspace">
+        <div id="image">
+          <canvas id="preview" aria-describedby="help"></canvas>
+          <div id="targets"></div>
+          <div id="outline" hidden></div>
+        </div>
+      </div>
+    </main>
+    <div id="status" role="status"></div>
+    <canvas id="source" hidden></canvas>
+    <dialog id="result" aria-labelledby="save-help">
+      <div class="save-bar">
+        <p id="save-help" data-text="saveHelp"></p>
+        <button id="close" data-text="back"></button>
+      </div>
+      <img id="png" alt="" />
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "destination.redactor": "隐私打码",
+  "command.detect": "识别头像和昵称",
+  "command.redact": "给选中区域打码",
+  "command.refresh": "刷新",
+  "command.open": "打开隐私打码"
+}

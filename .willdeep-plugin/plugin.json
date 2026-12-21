@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "permissions": ["process.execute"],
+  "dependencies": {
+    "mcpServers": ["redactor"],
+    "skills": []
+  },
+  "contributes": {
+    "destinations": [
+      {
+        "id": "redactor",
+        "titleKey": "destination.redactor",
+        "icon": "sf:eye.slash",
+        "mainPage": "redactor.main",
+        "defaultPinned": true
+      }
+    ],
+    "pages": [
+      {
+        "id": "redactor.main",
+        "runtime": "localWeb",
+        "entryPath": "ui/index.html"
+      }
+    ],
+    "commands": [
+      {
+        "id": "redactor.detect",
+        "titleKey": "command.detect",
+        "icon": "sf:viewfinder",
+        "handler": {"type": "mcpTool", "server": "redactor", "tool": "detect_chat_regions"}
+      },
+      {
+        "id": "redactor.redact",
+        "titleKey": "command.redact",
+        "icon": "sf:eye.slash",
+        "handler": {"type": "mcpTool", "server": "redactor", "tool": "redact_chat_image"}
+      },
+      {
+        "id": "redactor.refresh",
+        "titleKey": "command.refresh",
+        "icon": "sf:arrow.clockwise",
+        "handler": {"type": "host", "action": "plugin.refresh"}
+      },
+      {
+        "id": "redactor.open",
+        "titleKey": "command.open",
+        "icon": "sf:eye.slash",
+        "handler": {"type": "navigate", "destination": "redactor"}
+      }
+    ],
+    "menus": {
+      "commandPalette": ["redactor.open", "redactor.refresh"],
+      "plugin.page.toolbar": ["redactor.refresh"]
+    },
+    "tools": [
+      {
+        "name": "detect_chat_regions",
+        "description": "本地分析聊天截图，返回头像和昵称的候选矩形。只返回候选，不修改图片。对非聊天布局返回 no_chat_layout。昵称根据左侧头像旁的文字布局定位，请复核范围。",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "input_path": {
+              "type": "string",
+              "description": "待分析图片的绝对路径"
+            },
+            "include_nicknames": {
+              "type": "boolean",
+              "description": "是否从左侧头像旁边寻找昵称候选，默认 true"
+            }
+          },
+          "required": ["input_path"],
+          "additionalProperties": false
+        },
+        "server": "redactor",
+        "tool": "detect_chat_regions"
+      },
+      {
+        "name": "redact_chat_image",
+        "description": "按指定的像素矩形模糊图片中的敏感区域，另存为新文件并保留原图。可直接传入选区。处理聊天截图时，也可先调用 detect_chat_regions 并复核候选区域。",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "input_path": {
+              "type": "string",
+              "description": "待处理图片的绝对路径"
+            },
+            "output_path": {
+              "type": "string",
+              "description": "输出图片的绝对路径。省略时自动生成带 -redacted 后缀的新文件"
+            },
+            "regions": {
+              "type": "array",
+              "description": "需要打码的矩形区域，坐标原点在图片左上角",
+              "minItems": 1,
+              "maxItems": 256,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "x": {"type": "integer", "minimum": 0},
+                  "y": {"type": "integer", "minimum": 0},
+                  "width": {"type": "integer", "minimum": 1},
+                  "height": {"type": "integer", "minimum": 1},
+                  "label": {"type": "string"}
+                },
+                "required": ["x", "y", "width", "height"],
+                "additionalProperties": false
+              }
+            },
+            "blur_radius": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "模糊强度，默认 18"
+            },
+            "padding": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 32,
+              "description": "在每个区域四周额外扩展的像素，默认 4"
+            }
+          },
+          "required": ["input_path", "regions"],
+          "additionalProperties": false
+        },
+        "server": "redactor",
+        "tool": "redact_chat_image"
+      }
+    ],
+    "settings": []
+  }
+}
