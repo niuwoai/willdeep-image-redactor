@@ -2,7 +2,7 @@
 
 用这个 WillDeep 插件，可以在分享照片、单据或截图前遮住敏感信息。**拖框打码，点一下只还原那一块。** 图片在本机处理，原文件保持不变。
 
-[下载 0.4.0-rc3 插件包](https://github.com/niuwoai/willdeep-image-redactor/archive/refs/tags/v0.4.0-rc3.zip) · [首次安装](#首次安装) · [取件单练习图](docs/screenshots/pickup.png) · [聊天练习图](docs/screenshots/sample.png)
+[下载 0.4.0-rc4 插件包](https://github.com/niuwoai/willdeep-image-redactor/archive/refs/tags/v0.4.0-rc4.zip) · [首次安装](#首次安装) · [取件单练习图](docs/screenshots/pickup.png) · [聊天练习图](docs/screenshots/sample.png)
 
 ## 1. 选择或粘贴图片
 
@@ -57,7 +57,7 @@
 
 ![导出手动另存窗口，右键下方图片可另存，右上角可返回编辑](docs/screenshots/export.png)
 
-**换图前先保存。** 换图会清空前一张图的选区和撤销记录。请用新文件名保存，分享前打开成图检查整张图片。自动识别可能漏选或误选，模糊处理也无法保证敏感内容不可还原。
+**换图或关闭前先保存。** 点击图片右上角的关闭按钮（`×`）会清空当前图片与编辑状态并回到初始页，换图同样会清空前一张图的选区和撤销记录。请用新文件名保存，分享前打开成图检查整张图片。自动识别可能漏选或误选，模糊处理也无法保证敏感内容不可还原。
 
 以上操作截图来自 WillDeep Web。取件单、聊天内容和头像均为虚构示例。
 

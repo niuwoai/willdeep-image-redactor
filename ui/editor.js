@@ -8,7 +8,7 @@
     choose: '选择图片', paste: '粘贴图片', pasteShort: '粘贴',
     pasteTitle: `从剪贴板粘贴图片（${pasteShortcut}）`,
     privacy: `支持直接 ${pasteShortcut} 粘贴图片 · 只在本机处理，原图保持不变`,
-    replace: '换图', undo: '撤销', redo: '重做',
+    replace: '换图', clear: '关闭图片，返回初始页', undo: '撤销', redo: '重做',
     zoom: '放大', fit: '适应窗口', settings: '调整', export: '导出 PNG',
     blur: '模糊强度', padding: '边缘扩展', pixels: n => `${n} px`,
     help: '点击只还原该处，拖框补码', summary: n => `已打码 ${n} 处`,
@@ -52,6 +52,8 @@
     el(id).title = copy.pasteTitle;
     el(id).setAttribute('aria-label', copy.paste);
   }
+  el('clear').title = copy.clear;
+  el('clear').setAttribute('aria-label', copy.clear);
   el('image-file').setAttribute('aria-label', copy.choose);
   preview.setAttribute('aria-label', copy.result);
   png.alt = copy.result;
@@ -181,21 +183,39 @@
     }
   }
 
-  async function load(file, fallbackStem = copy.fileStem) {
+  function resetToStart(message = '', resetControls = false) {
     invalidateExport();
-    const request = version;
     cancelGesture();
     edits = null;
+    fileName = '';
     cachedRadius = 0;
     enlarged = false;
-    source.width = preview.width = blurred.width = 0;
+    source.width = source.height = 0;
+    preview.width = preview.height = 0;
+    blurred.width = blurred.height = 0;
+    preview.hidden = false;
+    el('image').style.width = '';
     el('targets').replaceChildren();
+    el('summary').textContent = '';
+    el('undo').disabled = true;
+    el('redo').disabled = true;
+    el('zoom').textContent = copy.zoom;
+    el('zoom').setAttribute('aria-pressed', 'false');
     el('editor').hidden = true;
     el('controls').hidden = true;
     el('settings').setAttribute('aria-expanded', 'false');
     el('start').hidden = false;
     el('export').disabled = true;
-    status(copy.loading);
+    if (resetControls) {
+      blur.value = blur.defaultValue;
+      pad.value = pad.defaultValue;
+    }
+    status(message);
+  }
+
+  async function load(file, fallbackStem = copy.fileStem) {
+    resetToStart(copy.loading);
+    const request = version;
     const url = URL.createObjectURL(file);
     try {
       const image = new Image();
@@ -263,6 +283,7 @@
     gesture = null;
     if (id !== undefined && preview.hasPointerCapture(id)) preview.releasePointerCapture(id);
     outline.hidden = true;
+    el('image').classList.remove('dragging');
     preview.classList.remove('over');
     preview.removeAttribute('title');
   }
@@ -284,6 +305,7 @@
       if (event.pointerId !== gesture.id) return;
       const raw = track(event);
       if (!gesture.dragged) return;
+      el('image').classList.add('dragging');
       position(outline, raw);
       outline.classList.add('drawing');
       outline.hidden = false;
@@ -362,6 +384,10 @@
   el('undo').onclick = () => history(false);
   el('redo').onclick = () => history(true);
   el('choose').onclick = el('replace').onclick = () => el('image-file').click();
+  el('clear').onclick = () => {
+    resetToStart('', true);
+    el('choose').focus({ preventScroll: true });
+  };
   el('paste-start').onclick = el('paste').onclick = () => { pasteFromClipboard(); };
   el('image-file').onchange = event => {
     const file = event.target.files[0];

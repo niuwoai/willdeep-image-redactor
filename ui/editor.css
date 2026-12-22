@@ -80,11 +80,39 @@ output { width: 4ch; white-space: nowrap; font-variant-numeric: tabular-nums; }
   overflow: auto;
   overscroll-behavior: contain;
   background: var(--surface);
-  padding: 12px;
+  padding: 18px;
   display: flex;
   border-block: 1px solid var(--border);
 }
 #image { flex: none; position: relative; margin: auto; box-shadow: 0 0 0 1px var(--border); }
+.image-close {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--fg) 78%, var(--bg));
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid color-mix(in srgb, var(--fg) 15%, var(--bg));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 16%), 0 1px 2px rgb(0 0 0 / 10%);
+  transition: transform .16s cubic-bezier(.2, .8, .2, 1), background-color .16s ease, color .16s ease, border-color .16s ease, box-shadow .16s ease, opacity .16s ease;
+}
+.image-close svg { width: 13px; height: 13px; stroke-width: 2.1; }
+.image-close:not(:disabled):hover {
+  color: #fff;
+  background: var(--error);
+  border-color: transparent;
+  transform: scale(1.08);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--error) 38%, transparent);
+}
+.image-close:not(:disabled):active { transform: scale(0.95); }
+#image.dragging .image-close { opacity: .3; pointer-events: none; }
 #preview { display: block; width: 100%; height: auto; cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; }
 #preview.over { cursor: pointer; }
 #outline, #targets button {
@@ -119,6 +147,7 @@ dialog::backdrop { background: rgb(8 20 30 / 55%); }
   button { padding-inline: 7px; min-height: 38px; }
   header .primary { padding-inline: 10px; }
   #undo span, #redo span { display: none; }
-  #workspace { padding: 8px; }
+  #workspace { padding: 14px; }
+  .image-close { top: -10px; right: -10px; width: 26px; height: 26px; min-height: 26px; }
   .info { gap: 4px 8px; }
 }
