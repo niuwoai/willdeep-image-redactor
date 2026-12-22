@@ -6,6 +6,7 @@
     <title></title>
     <link rel="stylesheet" href="./editor.css" />
     <script defer src="./regions.js"></script>
+    <script defer src="./io.js"></script>
     <script defer src="./editor.js"></script>
   </head>
   <body>
@@ -30,17 +31,21 @@
       </svg>
       <h1 data-text="title"></h1>
       <p data-text="intro"></p>
-      <button id="choose" class="primary" data-text="choose"></button>
+      <div class="start-actions">
+        <button id="choose" type="button" class="primary" data-text="choose"></button>
+        <button id="paste-start" type="button" data-text="paste"></button>
+      </div>
       <small data-text="privacy"></small>
     </section>
     <main id="editor" hidden>
       <header>
-        <button id="replace" data-text="replace"></button>
-        <button id="undo" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h9a5 5 0 0 1 5 5v3"/></svg><span data-text="undo"></span></button>
-        <button id="redo" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m13 4 4 4-4 4m4-4H8a5 5 0 0 0-5 5v3"/></svg><span data-text="redo"></span></button>
-        <button id="zoom" aria-pressed="false"></button>
-        <button id="settings" aria-expanded="false" aria-controls="controls" data-text="settings"></button>
-        <button id="export" class="primary" disabled data-text="export"></button>
+        <button id="replace" type="button" data-text="replace"></button>
+        <button id="paste" type="button" data-text="pasteShort"></button>
+        <button id="undo" type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h9a5 5 0 0 1 5 5v3"/></svg><span data-text="undo"></span></button>
+        <button id="redo" type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m13 4 4 4-4 4m4-4H8a5 5 0 0 0-5 5v3"/></svg><span data-text="redo"></span></button>
+        <button id="zoom" type="button" aria-pressed="false"></button>
+        <button id="settings" type="button" aria-expanded="false" aria-controls="controls" data-text="settings"></button>
+        <button id="export" type="button" class="primary" disabled data-text="export"></button>
       </header>
       <div id="controls" hidden>
         <label><span data-text="blur"></span><input id="blur-radius" type="range" min="1" max="50" value="18" /><output for="blur-radius"></output></label>

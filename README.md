@@ -2,11 +2,11 @@
 
 用这个 WillDeep 插件，可以在分享照片、单据或截图前遮住敏感信息。**拖框打码，点一下只还原那一块。** 图片在本机处理，原文件保持不变。
 
-[下载 0.4.0-rc2 插件包](https://github.com/niuwoai/willdeep-image-redactor/archive/refs/tags/v0.4.0-rc2.zip) · [首次安装](#首次安装) · [取件单练习图](docs/screenshots/pickup.png) · [聊天练习图](docs/screenshots/sample.png)
+[下载 0.4.0-rc3 插件包](https://github.com/niuwoai/willdeep-image-redactor/archive/refs/tags/v0.4.0-rc3.zip) · [首次安装](#首次安装) · [取件单练习图](docs/screenshots/pickup.png) · [聊天练习图](docs/screenshots/sample.png)
 
-## 1. 选择图片
+## 1. 选择或粘贴图片
 
-在 WillDeep 左侧栏点击 **隐私打码**，再点 **选择图片**。可以选择 PNG、JPEG、WebP 和 GIF，导出为静态 PNG。
+在 WillDeep 左侧栏点击 **隐私打码**，可以点 **选择图片**，也可以直接按 `⌘V`（Windows / Linux 为 `Ctrl+V`）或点 **粘贴图片** 读取剪贴板里的图片或截图。编辑过程中同样可以随时粘贴替换当前图片。支持 PNG、JPEG、WebP 和 GIF，导出为静态 PNG。
 
 ![WillDeep 左侧栏选中隐私打码，页面中央显示选择图片按钮](docs/screenshots/open.png)
 
@@ -52,10 +52,10 @@
 
 至少保留一处打码后才能点击 **导出 PNG**。导出只包含当前图片上的打码效果，不包含工具栏和选框。
 
-- **在 WillDeep Web 中**，右键点击弹窗里的图片，选择 **图片另存为**。触屏设备可长按图片保存。需要修改时点 **返回编辑**，改完后再次导出。
-- **在浏览器中直接打开插件的 `ui/index.html` 时**，点击导出会下载带 `-redacted.png` 后缀的文件。
+- 点击 **导出 PNG** 会直接触发保存文件（优先弹出系统文件保存对话框，或直接下载带 `-redacted.png` 后缀的文件）。
+- 如果所在内嵌环境限制了直接下载，可点击底部状态栏的 **未弹出？手动另存**（或自动弹出的另存窗口），右键图片选择 **图片另存为**，触屏设备可长按图片保存。需要修改时点 **返回编辑**，改完后再次导出。
 
-![WillDeep Web 导出窗口，右键下方图片可另存，右上角可返回编辑](docs/screenshots/export.png)
+![导出手动另存窗口，右键下方图片可另存，右上角可返回编辑](docs/screenshots/export.png)
 
 **换图前先保存。** 换图会清空前一张图的选区和撤销记录。请用新文件名保存，分享前打开成图检查整张图片。自动识别可能漏选或误选，模糊处理也无法保证敏感内容不可还原。
 
@@ -65,6 +65,7 @@
 
 | 操作 | macOS | Windows / Linux |
 | --- | --- | --- |
+| 粘贴剪贴板图片 | `⌘ + V` | `Ctrl + V` |
 | 撤销上一次还原或打码 | `⌘ + Z` | `Ctrl + Z` |
 | 重做 | `⌘ + Shift + Z` | `Ctrl + Shift + Z` |
 | 取消当前拖框 | `Esc` | `Esc` |
@@ -108,5 +109,5 @@ python3 -B -m unittest discover -s tests -v
 ```
 
 ```bash
-node --test tests/regions.test.cjs
+node --test tests/regions.test.cjs tests/io.test.cjs
 ```

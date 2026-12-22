@@ -1,9 +1,14 @@
 'use strict';
 
 (() => {
+  const isMac = /mac|iphone|ipad|ipod/i.test(navigator.platform || navigator.userAgent || '');
+  const pasteShortcut = isMac ? '⌘V' : 'Ctrl+V';
   const copy = {
-    title: '隐私打码', intro: '在图片上拖框遮住敏感信息，点击打码块可单独还原。', choose: '选择图片',
-    privacy: '只在本机处理，原图保持不变', replace: '换图', undo: '撤销', redo: '重做',
+    title: '隐私打码', intro: '在图片上拖框遮住敏感信息，点击打码块可单独还原。',
+    choose: '选择图片', paste: '粘贴图片', pasteShort: '粘贴',
+    pasteTitle: `从剪贴板粘贴图片（${pasteShortcut}）`,
+    privacy: `支持直接 ${pasteShortcut} 粘贴图片 · 只在本机处理，原图保持不变`,
+    replace: '换图', undo: '撤销', redo: '重做',
     zoom: '放大', fit: '适应窗口', settings: '调整', export: '导出 PNG',
     blur: '模糊强度', padding: '边缘扩展', pixels: n => `${n} px`,
     help: '点击只还原该处，拖框补码', summary: n => `已打码 ${n} 处`,
@@ -11,16 +16,22 @@
     badFile: '图片读取失败，请选择有效的 PNG、JPEG、WebP 或 GIF 图片。',
     tooLarge: '浏览器无法处理这张大图，请缩小图片或分段处理。',
     noLayout: '在图片上拖框选中要打码的区域，松手即可看到效果。',
+    noClipboardImage: '剪贴板中没有图片，请先复制图片或截图。',
+    pasteDenied: `当前环境限制按钮读取剪贴板，请直接按 ${pasteShortcut} 粘贴图片。`,
+    pasteUnsupported: `当前浏览器不支持按钮读取剪贴板，请直接按 ${pasteShortcut} 粘贴图片。`,
+    pasteFailed: `读取剪贴板图片失败，请尝试直接按 ${pasteShortcut} 粘贴图片。`,
     restore: (name, i) => `仅还原第 ${i} 处${name}`, restored: n => n ? `仅还原了这一处，其他 ${n} 处仍已打码。` : '已还原最后一处，可撤销。',
     avatar: '头像', nickname: '文字', manual: '选区',
     added: kind => `已按${kind}边界补码，请检查范围。`, fallback: '未找到清晰边界，已按选框打码，请检查范围。',
     duplicate: '这块区域已经打码。', cancelled: '已取消圈选。', undone: '已撤销上一步。', redone: '已重做。',
     adjusted: '已更新打码效果。', encoding: '正在生成 PNG…', error: '生成图片失败，请调整图片或重新选择。',
     result: '当前打码结果', saveHelp: '右键点击下图，选择“图片另存为”。触屏可长按图片保存。',
-    back: '返回编辑', download: '已生成 PNG，请在浏览器中查看下载。', ready: '已生成当前打码图片。',
-    fileStem: 'image'
+    back: '返回编辑', saved: name => `已保存 ${name}。`, saveCancelled: '已取消保存。',
+    download: name => `已触发保存 ${name}。`, manualSave: '未弹出？手动另存', ready: '已生成当前打码图片。',
+    fileStem: 'image', clipboardStem: 'clipboard'
   };
   const R = RedactionRegions;
+  const IO = RedactionIO;
   const el = id => document.getElementById(id);
   const source = el('source'), preview = el('preview'), workspace = el('workspace');
   const outline = el('outline'), dialog = el('result'), png = el('png');
@@ -37,13 +48,26 @@
     el(action).setAttribute('aria-label', copy[action]);
     el(action).title = copy[action];
   }
+  for (const id of ['paste-start', 'paste']) {
+    el(id).title = copy.pasteTitle;
+    el(id).setAttribute('aria-label', copy.paste);
+  }
   el('image-file').setAttribute('aria-label', copy.choose);
   preview.setAttribute('aria-label', copy.result);
   png.alt = copy.result;
 
-  function status(text, error = false) {
-    el('status').textContent = text;
-    el('status').classList.toggle('error', error);
+  function status(text, error = false, action = null) {
+    const node = el('status');
+    node.replaceChildren(document.createTextNode(text));
+    if (action) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'status-action';
+      button.textContent = action.label;
+      button.onclick = action.onClick;
+      node.append(' ', button);
+    }
+    node.classList.toggle('error', error);
   }
 
   function invalidateExport() {
@@ -157,7 +181,7 @@
     }
   }
 
-  async function load(file) {
+  async function load(file, fallbackStem = copy.fileStem) {
     invalidateExport();
     const request = version;
     cancelGesture();
@@ -183,7 +207,7 @@
         status(copy.tooLarge, true);
         return;
       }
-      fileName = (file.name.replace(/\.[^.]+$/, '') || copy.fileStem) + '-redacted.png';
+      fileName = IO.outputFileName(file, fallbackStem);
       preview.width = source.width = width;
       preview.height = source.height = height;
       source.getContext('2d').drawImage(image, 0, 0);
@@ -307,9 +331,38 @@
       history(event.shiftKey);
     }
   });
+  async function pasteFromClipboard() {
+    const request = version;
+    const result = await IO.readClipboardImage(navigator.clipboard);
+    if (request !== version) return;
+    if (result.ok) {
+      await load(result.blob, copy.clipboardStem);
+      return;
+    }
+    if (result.reason === 'empty') status(copy.noClipboardImage, true);
+    else if (result.reason === 'denied') status(copy.pasteDenied, true);
+    else if (result.reason === 'unsupported') status(copy.pasteUnsupported, true);
+    else {
+      console.error('clipboard', result.error?.name || result.error);
+      status(copy.pasteFailed, true);
+    }
+  }
+
+  document.addEventListener('paste', event => {
+    if (dialog.open) return;
+    const file = IO.extractClipboardImage(event.clipboardData);
+    if (!file) {
+      status(copy.noClipboardImage, true);
+      return;
+    }
+    event.preventDefault();
+    load(file, copy.clipboardStem);
+  });
+
   el('undo').onclick = () => history(false);
   el('redo').onclick = () => history(true);
   el('choose').onclick = el('replace').onclick = () => el('image-file').click();
+  el('paste-start').onclick = el('paste').onclick = () => { pasteFromClipboard(); };
   el('image-file').onchange = event => {
     const file = event.target.files[0];
     event.target.value = '';
@@ -325,35 +378,55 @@
   };
   for (const input of [blur, pad]) input.oninput = () => render(copy.adjusted);
 
+  function openManualSave() {
+    if (!exportURL) return;
+    png.src = exportURL;
+    dialog.showModal();
+    status(copy.ready);
+  }
+
   el('close').onclick = () => dialog.close();
-  dialog.onclose = () => { if (!dialog.open) invalidateExport(); };
-  el('export').onclick = () => {
+  dialog.onclose = () => { if (!dialog.open) png.removeAttribute('src'); };
+  window.addEventListener('pagehide', invalidateExport);
+  el('export').onclick = async () => {
     if (!edits?.active.length) return;
     cancelGesture();
     invalidateExport();
     const request = version;
     el('export').disabled = true;
     status(copy.encoding);
-    preview.toBlob(blob => {
-      if (request !== version) return;
-      el('export').disabled = false;
-      if (!blob) {
-        status(copy.error, true);
-        return;
-      }
-      exportURL = URL.createObjectURL(blob);
-      if (window.self !== window.top || window.willdeep) {
-        // WillDeep Web 的内嵌页没有直接下载权限。保留原尺寸 PNG 供浏览器原生菜单保存。
-        png.src = exportURL;
-        dialog.showModal();
-        status(copy.ready);
+    try {
+      const result = await IO.savePng({
+        getBlob: () => new Promise(resolve => preview.toBlob(resolve, 'image/png')),
+        fileName,
+        win: window,
+        doc: document,
+        isCurrent: () => request === version
+      });
+      if (request !== version || result.status === 'stale') return;
+      if (result.status === 'saved') {
+        status(copy.saved(result.fileName));
+      } else if (result.status === 'cancelled') {
+        status(copy.saveCancelled);
+      } else if (result.status === 'manual') {
+        exportURL = result.url;
+        openManualSave();
+      } else if (result.status === 'downloaded') {
+        exportURL = result.url;
+        if (window.self !== window.top || window.willdeep) {
+          status(copy.download(result.fileName), false, {
+            label: copy.manualSave,
+            onClick: openManualSave
+          });
+        } else {
+          status(copy.download(result.fileName));
+        }
       } else {
-        const link = document.createElement('a');
-        link.href = exportURL;
-        link.download = fileName;
-        link.click();
-        status(copy.download);
+        if (result.error) console.error('export', result.error.name || result.error);
+        status(copy.error, true);
       }
-    }, 'image/png');
+    } finally {
+      if (request === version) el('export').disabled = false;
+    }
   };
 })();
