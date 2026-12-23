@@ -250,6 +250,18 @@ const RedactionRegions = (() => {
       this.replace([...this.active, region]);
       return true;
     }
+    addBatch(regions) {
+      const added = [];
+      for (const region of regions) {
+        if (!region || region.width < 1 || region.height < 1) continue;
+        const covered = this.active.some(r => overlap(r, region) === area(region)) ||
+          added.some(r => overlap(r, region) === area(region));
+        if (!covered) added.push(region);
+      }
+      if (!added.length) return 0;
+      this.replace([...this.active, ...added]);
+      return added.length;
+    }
     remove(region) {
       if (this.active.includes(region)) this.replace(this.active.filter(r => r !== region));
     }

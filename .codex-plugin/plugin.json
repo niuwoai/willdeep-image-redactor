@@ -1,6 +1,6 @@
 {
   "name": "willdeep-image-redactor",
-  "version": "0.4.0-rc4",
+  "version": "0.5.0-rc1",
   "description": "在本机为图片中的敏感信息打码。拖框选择区域，点击可单独还原。聊天截图中的头像和昵称可自动识别。",
   "interface": {
     "displayName": "隐私打码",

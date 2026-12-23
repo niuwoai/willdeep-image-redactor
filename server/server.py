@@ -8,12 +8,16 @@ from pathlib import Path
 from typing import Any
 
 from image_redactor import ImageRedactionError, detect_chat_regions, redact_image
+from vision_media import WEB_CLIENT_NAME, cleanup_vision_image, stage_vision_image
 
 
 PLUGIN_MANIFEST = Path(__file__).resolve().parents[1] / ".codex-plugin" / "plugin.json"
 SERVER_VERSION = json.loads(PLUGIN_MANIFEST.read_text(encoding="utf-8"))["version"]
 DETECT_TOOL_NAME = "detect_chat_regions"
 REDACT_TOOL_NAME = "redact_chat_image"
+STAGE_VISION_TOOL_NAME = "stage_vision_image"
+CLEANUP_VISION_TOOL_NAME = "cleanup_vision_image"
+HOST_MODE = "web"
 TOOLS = [
     {
         "name": DETECT_TOOL_NAME,
@@ -94,7 +98,12 @@ def handle_tool_call(message_id: Any, params: Any) -> None:
         send_error(message_id, -32602, "tools/call 的 params 必须是对象")
         return
     name = params.get("name")
-    if name not in {DETECT_TOOL_NAME, REDACT_TOOL_NAME}:
+    if name not in {
+        DETECT_TOOL_NAME,
+        REDACT_TOOL_NAME,
+        STAGE_VISION_TOOL_NAME,
+        CLEANUP_VISION_TOOL_NAME,
+    }:
         send_error(message_id, -32602, f"unknown tool {name!r}")
         return
     arguments = params.get("arguments") or {}
@@ -107,13 +116,23 @@ def handle_tool_call(message_id: Any, params: Any) -> None:
                 input_path=arguments.get("input_path"),
                 include_nicknames=arguments.get("include_nicknames", True),
             )
-        else:
+        elif name == REDACT_TOOL_NAME:
             result = redact_image(
                 input_path=arguments.get("input_path"),
                 output_path=arguments.get("output_path"),
                 regions=arguments.get("regions"),
                 blur_radius=arguments.get("blur_radius", 18),
                 padding=arguments.get("padding", 4),
+            )
+        elif name == STAGE_VISION_TOOL_NAME:
+            result = stage_vision_image(
+                image_base64=arguments.get("image_base64"),
+                host_mode=HOST_MODE,
+            )
+        else:
+            result = cleanup_vision_image(
+                path=arguments.get("path"),
+                host_mode=HOST_MODE,
             )
     except ImageRedactionError as error:
         result_text(message_id, str(error), is_error=True)
@@ -126,6 +145,7 @@ def handle_tool_call(message_id: Any, params: Any) -> None:
 
 
 def main_loop() -> None:
+    global HOST_MODE
     for line in sys.stdin:
         if not line.strip():
             continue
@@ -142,6 +162,9 @@ def main_loop() -> None:
         message_id = message.get("id")
         params = message.get("params") or {}
         if method == "initialize":
+            client_info = params.get("clientInfo") if isinstance(params, dict) else None
+            client_name = client_info.get("name") if isinstance(client_info, dict) else None
+            HOST_MODE = "web" if client_name == WEB_CLIENT_NAME else "desktop"
             send(
                 {
                     "jsonrpc": "2.0",

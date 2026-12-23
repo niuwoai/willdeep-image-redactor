@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "permissions": ["process.execute"],
+  "permissions": ["process.execute", "ai.chat"],
   "dependencies": {
     "mcpServers": ["redactor"],
     "skills": []
@@ -34,6 +34,16 @@
         "titleKey": "command.redact",
         "icon": "sf:eye.slash",
         "handler": {"type": "mcpTool", "server": "redactor", "tool": "redact_chat_image"}
+      },
+      {
+        "id": "redactor.stage_vision",
+        "titleKey": "command.stage_vision",
+        "handler": {"type": "mcpTool", "server": "redactor", "tool": "stage_vision_image"}
+      },
+      {
+        "id": "redactor.cleanup_vision",
+        "titleKey": "command.cleanup_vision",
+        "handler": {"type": "mcpTool", "server": "redactor", "tool": "cleanup_vision_image"}
       },
       {
         "id": "redactor.refresh",

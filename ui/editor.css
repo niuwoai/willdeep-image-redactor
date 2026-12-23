@@ -66,12 +66,56 @@ button svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke
 #editor { display: flex; flex: 1; min-height: 0; flex-direction: column; }
 header, .info, #controls, .save-bar { display: flex; flex-wrap: wrap; align-items: center; padding-inline: var(--space); }
 header { gap: 4px; padding-block: 10px 6px; }
-#paste-start, #paste, #replace, #close { border: 1px solid var(--border); }
-#zoom { margin-left: auto; }
+#paste-start, #paste, #replace, #close, #ai-refresh-providers { border: 1px solid var(--border); }
+#ai-detect { margin-left: auto; border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border)); color: var(--accent); }
+#ai-detect.busy { color: var(--error); border-color: color-mix(in srgb, var(--error) 45%, var(--border)); }
 .info { gap: 4px 16px; justify-content: space-between; padding-block: 6px 10px; }
 #summary { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
 #controls { gap: 8px 24px; padding-block: 6px; }
 #controls label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+#ai-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px var(--space);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+.ai-row, .ai-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ai-field { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.ai-field input, .ai-field select {
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  min-width: 128px;
+}
+.ai-wide { flex: 1 1 220px; }
+.ai-wide input { flex: 1; min-width: 160px; }
+.ai-note { font-size: 12px; color: var(--muted); }
+.ai-note.warn { color: var(--error); }
+.ai-categories { gap: 6px; }
+.ai-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+.ai-chip input { margin: 0; accent-color: var(--accent); }
+.ai-check { display: inline-flex; align-items: center; gap: 6px; color: var(--fg); cursor: pointer; font-size: 12px; }
+.ai-check input { margin: 0; accent-color: var(--accent); }
+#ai-run-now { margin-left: auto; min-height: 30px; padding-inline: 12px; font-size: 12px; }
 input[type="range"] { width: clamp(80px, 18vw, 160px); accent-color: var(--accent); }
 output { width: 4ch; white-space: nowrap; font-variant-numeric: tabular-nums; }
 #workspace {

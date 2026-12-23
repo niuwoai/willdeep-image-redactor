@@ -31,5 +31,6 @@ jobs:
       - name: 验证页面脚本和选区编辑
         run: |
           node --check ui/io.js
+          node --check ui/ai.js
           node --check ui/editor.js
-          node --test tests/regions.test.cjs tests/io.test.cjs
+          node --test tests/regions.test.cjs tests/io.test.cjs tests/ai.test.cjs

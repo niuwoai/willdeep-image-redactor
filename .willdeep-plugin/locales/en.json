@@ -2,6 +2,8 @@
   "destination.redactor": "Privacy Redactor",
   "command.detect": "Detect avatars and nicknames",
   "command.redact": "Redact selected regions",
+  "command.stage_vision": "Stage image for vision recognition",
+  "command.cleanup_vision": "Clean up staged vision image",
   "command.refresh": "Refresh",
   "command.open": "Open Privacy Redactor"
 }

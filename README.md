@@ -2,7 +2,7 @@
 
 用这个 WillDeep 插件，可以在分享照片、单据或截图前遮住敏感信息。**拖框打码，点一下只还原那一块。** 图片在本机处理，原文件保持不变。
 
-[下载 0.4.0-rc4 插件包](https://github.com/niuwoai/willdeep-image-redactor/archive/refs/tags/v0.4.0-rc4.zip) · [首次安装](#首次安装) · [取件单练习图](docs/screenshots/pickup.png) · [聊天练习图](docs/screenshots/sample.png)
+[下载 0.5.0-rc1 插件包](https://github.com/niuwoai/willdeep-image-redactor/archive/refs/tags/v0.5.0-rc1.zip) · [首次安装](#首次安装) · [取件单练习图](docs/screenshots/pickup.png) · [聊天练习图](docs/screenshots/sample.png)
 
 ## 1. 选择或粘贴图片
 
@@ -22,7 +22,13 @@
 
 ![取件码和订单编号都已模糊，左上角显示已打码 2 处](docs/screenshots/manual.png)
 
-照片中的人脸、车牌，单据上的姓名、电话和地址，都可以这样手动框选。**这些内容需要自己检查和圈选。** 只处理普通图片时，可以直接[调整效果并导出](#调整效果并导出)。
+照片中的人脸、车牌，单据上的姓名、电话和地址，都可以这样手动框选。也可以点击顶部工具栏的 **AI 识别**，调用视觉模型（如千问 VL）自动定位手机号、证件号、银行卡、邮箱、地址、订单取件码及人脸车牌。在 **AI 设置** 中：
+
+- **在 WillDeep 内运行时（推荐）**：直接复用 WillDeep 已配置的服务商与视觉模型（`ai.chat` 权限），密钥不出宿主，识别用临时缩放图完成后立即清理。
+- **在独立浏览器运行时**：可切换为「自定义 VL 接口（OpenAI 兼容）」，填写 Base URL、API Key 和模型名（如 `qwen-vl-max`）。
+- 默认只在手动点击 **AI 识别** 时发送缩放图；如需选图或粘贴后自动识别，可在 **AI 设置** 中勾选「选图/粘贴后自动识别」。
+
+只处理普通图片时，可以直接[调整效果并导出](#调整效果并导出)。
 
 ## 3. 检查聊天截图的自动打码
 
@@ -81,7 +87,7 @@
 willdeep plugin install .
 ```
 
-确认来源和权限后批准当前版本。插件声明的 `process.execute` 权限用于启动本机 Python 服务和 ImageMagick。升级后需重新批准新版。
+确认来源和权限后批准当前版本。插件声明的 `process.execute` 权限用于启动本机 Python 服务和 ImageMagick，`ai.chat` 权限用于在你主动触发「AI 识别」时复用 WillDeep 宿主已配置的视觉模型。升级后需重新批准新版。
 
 ```bash
 willdeep plugin approve willdeep-image-redactor
@@ -109,5 +115,5 @@ python3 -B -m unittest discover -s tests -v
 ```
 
 ```bash
-node --test tests/regions.test.cjs tests/io.test.cjs
+node --test tests/regions.test.cjs tests/io.test.cjs tests/ai.test.cjs
 ```
